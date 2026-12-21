@@ -2629,11 +2629,15 @@ function animate(time,frame){
     sp.pts.material.opacity=Math.max(0,1-sp.life/0.85);
     if(sp.life>0.85){treeGroup.remove(sp.pts);sp.pts.geometry.dispose();sp.pts.material.dispose();sparkles.splice(sI,1);}
   }
+  var floorAR=mode==="xr"||mode==="xr8";
   lightGroups.forEach(function(m,gi){
-    m.opacity=Math.min(1,(0.6+0.4*Math.sin(t*2.6+gi*2.1))*0.75);
-    m.size=2.7+0.6*Math.sin(t*2.6+gi*2.1);
+    var phase=Math.sin(t*2.6+gi*2.1);
+    // PointsMaterial.size ignores the tree's object scale. In meter-scale
+    // AR, size the points in the same units as the tree to avoid white halos.
+    m.size=(2.7+0.6*phase)*(floorAR?world.scale.x:1);
+    m.opacity=(0.6+0.4*phase)*(floorAR?0.45:0.75);
   });
-  starGlowMat.opacity=reducedMotion?0.34:(0.3+0.1*Math.sin(t*2.2));
+  starGlowMat.opacity=(reducedMotion?0.34:(0.3+0.1*Math.sin(t*2.2)))*(floorAR?0.55:1);
   if(!reducedMotion&&mode==="normal"){
     townTwinkleMats.forEach(function(m,i){m.opacity=Math.min(1,(0.74+0.26*Math.sin(t*2.4+i*Math.PI))*0.72);});
     townSparkleMats.forEach(function(m,i){m.opacity=0.22+0.38*(0.5+0.5*Math.sin(t*3.1+i*2.4));});
@@ -2655,6 +2659,7 @@ function animate(time,frame){
       reticle.visible=true; xr.hitPose=hits[0];
       reticle.position.set(pose.transform.position.x,pose.transform.position.y,pose.transform.position.z);
       if(!xr.placed){
+        setArStatus("arPlace");
         document.body.classList.remove("floor-scanning");
         document.body.classList.add("floor-ready");
       }
@@ -2662,6 +2667,7 @@ function animate(time,frame){
     }else{
       reticle.visible=false;
       if(!xr.placed){
+        setArStatus("arScanning");
         document.body.classList.remove("floor-ready");
         document.body.classList.add("floor-scanning");
       }

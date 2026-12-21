@@ -1,15 +1,33 @@
 "use strict";
-var rotSlider=$("rotSlider");
+var rotSlider=$("rotSlider"),scaleSlider=$("scaleSlider"),arHint=$("arHint");
+var arHintKey=null;
+function setArStatus(key){
+  if(arHintKey===key)return;
+  arHintKey=key;
+  arHint.textContent=key?T(key):"";
+  arHint.hidden=!key;
+}
 var camStream=null;
 function syncSliders(){
   if(mode==="camera")
     rotSlider.value=Math.round(THREE.MathUtils.radToDeg(cam.yaw)%360);
   else if(mode==="xr"||mode==="xr8")
     rotSlider.value=Math.round(THREE.MathUtils.radToDeg(xr.yaw)%360);
+  scaleSlider.value=Math.round(100*(mode==="camera"?cam.userScale:xr.scale));
 }
 rotSlider.addEventListener("input",function(){
   var v=THREE.MathUtils.degToRad(+rotSlider.value);
   if(mode==="camera")cam.yaw=v; else if(mode==="xr"||mode==="xr8")xr.yaw=v;
+  applyWorld();
+});
+scaleSlider.addEventListener("input",function(){
+  var scale=Number(scaleSlider.value)/100;
+  if(mode==="camera"){
+    cam.userScale=scale;
+    cam.scale=cam.floorScale*scale;
+  }else if(mode==="xr"||mode==="xr8"){
+    xr.scale=scale;
+  }
   applyWorld();
 });
 function showMsg(title,body){
@@ -20,6 +38,7 @@ $("msgOk").addEventListener("click",function(){$("msgModal").classList.remove("o
 
 function setCameraStage(stageName){
   cam.stage=stageName;
+  setArStatus(stageName==="ready"?"arOverlayPlace":null);
   document.body.classList.toggle("floor-ready",stageName==="ready");
   document.body.classList.toggle("floor-placed",stageName==="placed");
   applyWorld();
@@ -42,10 +61,12 @@ document.getElementById("rescanBtn").addEventListener("click",function(){
   if(mode==="camera")setCameraStage("ready");
   else if(mode==="xr8"){
     xr.placed=false;
+    setArStatus("arScanning");
     reticle.visible=false;
     applyWorld();
   }else if(mode==="xr"){
     xr.placed=false;xr.found=false;reticle.visible=false;
+    setArStatus("arScanning");
     document.body.classList.remove("floor-ready","floor-placed");
     document.body.classList.add("floor-scanning");
     applyWorld();
@@ -79,6 +100,7 @@ function exitCameraMode(){
   $("camVideo").srcObject=null;
   document.body.classList.remove("camera-on","floor-scanning","floor-ready","floor-placed");
   cam.stage="idle";
+  setArStatus(null);
   $("rescanBtn").textContent=T("rescan");
   mode="normal"; resetRoomLight(); layout();
 }
@@ -91,6 +113,7 @@ function enterXR(){
   }).then(function(session){
     xr.session=session; xr.placed=false; xr.found=false; xr.dragging=false; xr.scale=1; xr.yaw=0; deselect();
     mode="xr";
+    setArStatus("arScanning");
     document.body.classList.add("xr-on","floor-scanning");
     document.body.classList.remove("floor-ready","floor-placed");
     syncSliders(); layout();   /* full-screen canvas for XR */
@@ -108,6 +131,7 @@ function enterXR(){
       if(reticle.visible&&!xr.placed){
         xr.pos.copy(reticle.position);
         xr.placed=true;
+        setArStatus(null);
         document.body.classList.remove("floor-scanning","floor-ready");
         document.body.classList.add("floor-placed");
         applyWorld();
@@ -119,7 +143,7 @@ function enterXR(){
     session.addEventListener("end",function(){
       xr.session=null;xr.hitSource=null;xr.anchor=null;xr.lightProbe=null;reticle.visible=false;resetRoomLight();
       document.body.classList.remove("xr-on","floor-scanning","floor-ready","floor-placed");
-      mode="normal"; layout();
+      mode="normal"; setArStatus(null); layout();
     });
     renderer.xr.setReferenceSpaceType("local");
     return renderer.xr.setSession(session).then(function(){
@@ -132,7 +156,7 @@ function enterXR(){
       if(session.requestLightProbe)
         session.requestLightProbe().then(function(p){xr.lightProbe=p;}).catch(function(){});
     }).catch(function(){ /* hit-test unavailable: tree stays at default spot */ 
-      xr.placed=true; applyWorld();
+      xr.placed=true; setArStatus(null); applyWorld();
     });
   }).catch(function(){
     enterCameraMode();   /* XR refused → camera overlay still works */

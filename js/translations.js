@@ -45,6 +45,8 @@ en:{
   galleryTitleHtml:"We Wish You a <span class=\"hl\">Merry Christmas</span>",
   galleryEmpty:"No decorations yet — head back to the tree and hang the first one!",
   xr8ErrorTitle:"AR could not start", xr8ErrorBody:"Open this page in Safari over HTTPS and check camera access.",
+  arLoading:"Loading AR…", arScanning:"Detecting the floor…", arPlace:"Tap the floor to place the tree.", arOverlayPlace:"Tap the lower half of the screen to place the tree.",
+  arSize:"Size",
   arAria:"AR mode", rescan:"Rescan floor", reposition:"Reposition", exitAR:"Exit AR",
 rotate:"Rotate", rotateAria:"Rotate tree",
   record:"● Record", stop:"■ Stop",
@@ -114,6 +116,8 @@ zh:{
   galleryTitleHtml:"祝你<span class=\"hl\">聖誕快樂</span>",
   galleryEmpty:"還沒有裝飾——回到聖誕樹，掛上第一個吧！",
   xr8ErrorTitle:"無法啟動 AR", xr8ErrorBody:"請用 Safari 開啟 HTTPS 網頁，並確認已允許相機存取。",
+  arLoading:"正在載入 AR…", arScanning:"正在偵測地板…", arPlace:"點一下地面放置聖誕樹。", arOverlayPlace:"點一下畫面下半部放置聖誕樹。",
+  arSize:"大小",
   arAria:"AR 模式", rescan:"重新掃描地板", reposition:"重新放置", exitAR:"離開 AR",
 rotate:"旋轉", rotateAria:"旋轉聖誕樹",
   record:"● 錄影", stop:"■ 停止",
@@ -202,8 +206,8 @@ function TF(k){var s=T(k);for(var i=1;i<arguments.length;i++)
   el("arUI").setAttribute("aria-label",T("arAria"));
   el("rescanBtn").textContent=T((document.body.classList.contains("camera-on")||document.body.classList.contains("xr8-on"))?"reposition":"rescan");
   el("exitAr").textContent=T("exitAR");
-  qs(".sliders label").childNodes[0].textContent=T("rotate");
-  el("rotSlider").setAttribute("aria-label",T("rotateAria"));
+  el("rotateLabel").textContent=T("rotate");
+  el("scaleLabel").textContent=T("arSize");
   el("recordBtn").textContent=T("record");
   el("rotateBtn").textContent=T("pauseRot");
   el("shutter").setAttribute("aria-label",T("shutterAria"));

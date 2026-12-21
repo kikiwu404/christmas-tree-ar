@@ -25,6 +25,7 @@ function placeXR8Tree(clientX,clientY){
   if(!point)return;
   xr.pos.copy(point);
   xr.placed=true;
+  setArStatus(null);
   reticle.visible=false;
   applyWorld();
 }
@@ -32,6 +33,7 @@ function placeXR8Tree(clientX,clientY){
 function exitXR8(){
   if(mode!=="xr8")return;
   mode="normal";
+  setArStatus(null);
   xr8Attempt=null;
   xr8Ready=false;
   xr.placed=false;
@@ -67,6 +69,7 @@ function startXR8(engine){
       {
         name:"christmas-tree-world",
         onStart:function(){
+          setArStatus("arScanning");
           engine.XrController.updateCameraProjectionMatrix({
             origin:{x:0,y:1.6,z:0},
             facing:{x:0,y:0,z:0,w:1}
@@ -90,6 +93,7 @@ function startXR8(engine){
           }
           var point=xr8Ready&&!xr.placed?xr8FloorPoint(0,-0.25):null;
           reticle.visible=!!point;
+          setArStatus(xr.placed?null:(point?"arPlace":"arScanning"));
           if(point)reticle.position.copy(point);
         }
       }
@@ -110,6 +114,7 @@ function enterXR8(){
   xr.yaw=0;
   reticle.visible=false;
   mode="xr8";
+  setArStatus("arLoading");
   document.body.classList.add("xr8-on");
   $("rescanBtn").textContent=T("reposition");
   syncSliders();
