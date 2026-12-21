@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<link rel="preload" as="audio" href="assets/sleigh-bells.mp3">
+<title>一起裝飾AR聖誕樹</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Host+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<!-- 結構：styles.css（樣式）/ js/translations.js（中英文文案）/
+     js/supabase.js（★ Supabase 設定區 + 建表 SQL + 儲存層）/
+     js/ornaments.js（裝飾物生成器）/ js/app.js（主場景、UI、互動）/
+     js/ar.js（AR 模式）/ assets/（QR 圖、音效、BGM、three.min.js） -->
+<link rel="stylesheet" href="styles.css?v=panel-border-1">
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+<video id="camVideo" autoplay playsinline muted></video>
+<div id="floorGrid" aria-hidden="true"></div>
+<div id="floorMarker" aria-hidden="true"></div>
+<div id="stage" aria-label="3D Christmas tree, drag to rotate, middle-drag to pan, pinch or scroll to zoom"></div>
+<div id="errBox" role="alert"></div>
+
+<header>
+  <div class="title-block">
+    <div class="title-en">PIXEL XMAS · CO-CREATE AR</div>
+    <h1>Let's Decorate the <span class="hl">Christmas Tree</span></h1>
+    <div id="toast" role="status"></div>
+  </div>
+</header>
+<div id="ticker" aria-live="polite" style="display:none"></div>
+
+<section id="sheet" aria-label="Decorate together">
+  <div class="q"><span id="panelTitle">Start decorating</span>
+    <button type="button" id="soundBtn" aria-pressed="false" aria-label="Toggle sound">♪ Off</button>
+    <button type="button" id="collapseBtn" aria-expanded="true">Hide panel</button></div>
+  <div class="sheet-body">
+  <form id="answerForm">
+    <div class="field">
+      <label for="nickname"><span class="num">1</span>Your name</label>
+      <input type="text" id="nickname" maxlength="12" placeholder="e.g. Kiki" autocomplete="nickname">
+    </div>
+    <div class="field">
+      <label for="answer"><span class="num">2</span>Ornament to hang</label>
+      <input type="text" id="answer" maxlength="24" placeholder="e.g. snowman, hot cocoa, my cat…" enterkeyhint="next">
+    </div>
+    <div class="field">
+      <label for="blessing"><span class="num">3</span>A wish for everyone</label>
+      <input type="text" id="blessing" maxlength="60" placeholder="Leave blank for a default wish" enterkeyhint="send">
+    </div>
+  </form>
+  <div class="chips" id="chips"><span class="lab">Try:</span></div>
+  <div class="actions">
+    <button type="submit" form="answerForm" class="btn" id="hangBtn">Hang it on the tree!</button>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn" id="arBtn">Open AR</button>
+    <button type="button" class="btn" id="storyBtn">Download Photo</button>
+  </div>
+  <p class="note" id="modeNote">Tap an ornament to see who hung it and their wish. Drag to rotate · middle-drag to pan · pinch to zoom.</p>
+  <button type="button" id="seeAllBtn">See all decorations <span class="count">(<span id="seeAllCount"></span>)</span> <span class="arr" aria-hidden="true">→</span></button>
+  </div>
+</section>
+<div id="ornCard" role="dialog" aria-label="Ornament details">
+  <button type="button" id="ornClose" aria-label="Close">✕</button>
+  <div class="who" id="ornWho"></div>
+  <h2 id="ornTitle"></h2>
+  <p class="bless" id="ornBless"></p>
+</div>
+
+<section id="galleryView" aria-label="All decorations" aria-hidden="true">
+  <canvas id="gallerySnow" aria-hidden="true"></canvas>
+  <canvas id="galleryLive" aria-hidden="true"></canvas>
+  <div class="gallery-inner">
+    <button type="button" class="btn" id="galleryBack">← Back to the tree</button>
+    <h2 class="gallery-title">We Wish You a <span class="hl">Merry Christmas</span></h2>
+    <div id="galleryGrid"></div>
+    <div id="galleryEmpty" hidden>No decorations yet — head back to the tree and hang the first one!</div>
+  </div>
+  <footer class="site-footer gallery-footer">Created by <a class="by-link" href="https://instagram.com/kikiwu404" target="_blank" rel="noopener noreferrer">Kiki Wu</a> with Muse AI 💜 <a class="coffee-link" href="https://buymeacoffee.com/kikiwu" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></footer>
+</section>
+
+<div id="arUI" aria-label="AR mode">
+  <div id="arTop">
+    <div id="arHint"></div>
+    <button type="button" class="btn" id="rescanBtn">Rescan floor</button>
+    <button type="button" class="btn" id="exitAr">Exit AR</button>
+  </div>
+  <div id="arBar">
+    <div class="sliders">
+      <label>Rotate<input type="range" id="rotSlider" min="-180" max="180" value="0" aria-label="Rotate tree"></label>
+    </div>
+    <div id="shutterRow">
+      <button type="button" class="btn ar-ctl" id="recordBtn">● Record</button>
+      <button type="button" id="shutter" aria-label="Take photo"></button>
+      <button type="button" class="btn ar-ctl" id="rotateBtn">Pause rotation</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="photoModal" role="dialog" aria-modal="true" aria-label="Photo preview">
+  <div class="card">
+    <h2>Got the shot!</h2>
+    <img id="photoImg" alt="Your AR Christmas tree photo">
+    <div class="row">
+      <a class="btn" id="savePhoto" href="#" download="pixel-xmas-tree.png">Save to Photos</a>
+      <button type="button" class="btn ghost" id="closePhoto">Keep playing</button>
+    </div>
+    <p style="margin:12px 0 0;font-size:13px;color:var(--muted);">Tap “Save to Photos”, then choose “Save Image” in the share sheet — or long-press the photo to save it.</p>
+  </div>
+</div>
+
+<div class="modal" id="videoModal" role="dialog" aria-modal="true" aria-label="Video preview">
+  <div class="card">
+    <h2>Recorded!</h2>
+    <video id="videoPreview" controls playsinline style="width:100%;display:block;border:3px solid var(--ink);margin-bottom:14px;background:#000;"></video>
+    <div class="row">
+      <button type="button" class="btn" id="saveVideo" style="background:var(--red);">Save to Photos</button>
+      <button type="button" class="btn ghost" id="closeVideo">Keep playing</button>
+    </div>
+    <p style="margin:12px 0 0;font-size:13px;color:var(--muted);">Tap “Save to Photos”, then choose “Save Video” in the share sheet to add it to your library.</p>
+  </div>
+</div>
+
+<div class="modal" id="clearModal" role="dialog" aria-modal="true" aria-label="Clear all ornaments">
+  <div class="card">
+    <h2>Clear all ornaments?</h2>
+    <p id="clearBody"></p>
+    <div class="row">
+      <button type="button" class="btn ghost" id="cancelClear">Not yet</button>
+      <button type="button" class="btn" id="confirmClear">Yes, clear</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="msgModal" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="msgTitle"></h2>
+    <p id="msgBody"></p>
+    <div class="row"><button type="button" class="btn" id="msgOk" style="background:var(--emerald);color:var(--ink);">Got it</button></div>
+  </div>
+</div>
+<script src="js/translations.js?v=screen-ar-1"></script>
+<script src="js/supabase.js"></script>
+<script src="assets/three.min.js"></script>
+<script src="js/ornaments.js"></script>
+<script src="js/app.js?v=photo-frame-1"></script>
+<script src="js/ar.js?v=screen-ar-1"></script>
+</body>
+</html>
