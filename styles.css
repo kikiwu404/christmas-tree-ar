@@ -24,6 +24,8 @@
   @keyframes tw{0%,100%{opacity:.25}50%{opacity:.95}}
   #camVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none;background:#000;}
   body.camera-on #camVideo{display:block;}
+  #xr8Feed{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:none;background:#000;pointer-events:none;}
+  body.xr8-on #xr8Feed{display:block;}
   #stage{position:fixed;inset:0;z-index:15;touch-action:none;cursor:grab;}
   #stage.dragging{cursor:grabbing !important;}
   #stage.panning{cursor:move !important;}
@@ -50,7 +52,7 @@
   #ticker b{color:var(--lime);}
   /* AR hides the title text but not the header itself: the toast lives
      inside the title block and must stay available for AR messages */
-  body.camera-on .title-en, body.camera-on h1, body.camera-on #ticker, body.camera-on .sticker{display:none;}
+  body.camera-on .title-en, body.camera-on h1, body.camera-on #ticker, body.camera-on .sticker, body.xr8-on header, body.xr8-on #ticker, body.xr8-on .sticker{display:none;}
   .title-block{position:relative;}
 
   #sheet{position:fixed;z-index:20;left:0;right:0;bottom:0;max-height:52svh;overflow-y:auto;background:var(--paper);color:var(--ink);
@@ -78,7 +80,6 @@
   #hangBtn{background:var(--red);flex:1;font-size:17px;min-height:54px;width:100%;}
   #storyBtn{background:var(--pink);color:var(--ink);flex:1.3;font-size:14px;min-height:52px;padding:8px 6px;}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 0;align-items:center;}
-  .chips .lab{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px;}
   .chip{font:inherit;white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);
     padding:7px 11px;min-height:36px;cursor:pointer;border-radius:0;}
   .chip:active{transform:translateY(2px);}
@@ -199,17 +200,9 @@
   #toast b{color:var(--lime);}
 
   #arUI{position:fixed;inset:0;z-index:30;display:none;pointer-events:none;}
-  body.camera-on #arUI, body.xr-on #arUI{display:block;}
-  body.camera-on #sheet{display:none;}
+  body.camera-on #arUI, body.xr-on #arUI, body.xr8-on #arUI{display:block;}
+  body.camera-on #sheet, body.xr8-on #sheet{display:none;}
   #arTop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;display:flex;gap:9px;align-items:flex-start;}
-  /* compact hint chip: narrow, small type, never a full-width banner */
-  #arHint{flex:0 1 auto;max-width:min(520px,58vw);background:rgba(6,57,42,.88);border:2px solid var(--cream);color:var(--cream);
-    padding:7px 10px;font-size:12.5px;font-weight:700;line-height:1.45;
-    transition:opacity .6s ease;}
-  #arHint .mode{color:var(--lime);}
-  /* after placement the hint shrinks to a small one-liner and fades back */
-  #arHint.hint-mini{font-size:11px;padding:5px 8px;opacity:.82;max-width:min(380px,52vw);}
-  @media (prefers-reduced-motion: reduce){#arHint{transition:none;}}
   #exitAr{pointer-events:auto;flex:none;background:var(--red);min-height:48px;padding:8px 14px;}
   #arBar{position:absolute;left:0;right:0;bottom:0;pointer-events:auto;
     padding:12px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px);
@@ -309,7 +302,6 @@
     body.ornament-selected #sheet .field label{flex-basis:145px;font-size:12px;}
     body.ornament-selected #sheet .field input{min-height:38px;padding:6px 9px;}
     body.ornament-selected #sheet .chips{margin-top:5px;gap:4px;flex-wrap:nowrap;overflow-x:auto;}
-    body.ornament-selected #sheet .chips .lab{display:none;}
     body.ornament-selected #sheet .chip{min-height:28px;padding:3px 6px;font-size:10px;}
     body.ornament-selected #sheet .actions{margin-top:6px;gap:8px;}
     body.ornament-selected #sheet #hangBtn,
@@ -355,13 +347,6 @@
   @media (max-width:600px){
     h1{font-size:15px;line-height:1.55;max-width:92vw;} .title-en{font-size:9.5px;}
     .q{font-size:15px;margin-bottom:7px;flex-wrap:wrap;row-gap:6px;white-space:normal;}
-    /* AR top bar: buttons on their own row, compact hint below-left
-       at ~70% width so it covers as little of the camera view as possible */
-    #arTop{flex-wrap:wrap;}
-    #arHint{flex:0 1 auto;order:3;max-width:70%;font-size:11.5px;padding:6px 9px;line-height:1.4;}
-    #arHint.hint-mini{font-size:10.5px;padding:4px 7px;max-width:58%;}
-    body.xr-on.floor-scanning #arHint,
-    body.xr-on.floor-ready #arHint{display:none;}
     #rescanBtn{margin-left:auto;}
     #shutterRow{gap:14px;}
     .ar-ctl{min-width:76px;}
@@ -376,7 +361,7 @@
     #sheet.collapsed #panelTitle{font-size:14px;}
     .field{margin-bottom:6px;} .field label{flex-basis:148px;font-size:12px;}
     .field input{min-height:44px;padding:8px 10px;}
-    .chips{margin-top:7px;gap:6px;} .chips .lab{display:none;}
+    .chips{margin-top:7px;gap:6px;}
     .chip{min-height:32px;padding:5px 9px;font-size:12px;}
     .actions{margin-top:8px;gap:8px;}
     #hangBtn{min-height:46px;font-size:15px;} #arBtn,#storyBtn{min-height:44px;font-size:12px;padding:8px 4px;}

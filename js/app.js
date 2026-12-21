@@ -1326,7 +1326,7 @@ allEntries.forEach(function(en){placeOrnament(en,false);});
 
 var $=function(id){return document.getElementById(id);};
 var tickerEl=$("ticker");
-var MODEL_ZH={snowman:"雪人",gingerbread:"薑餅人",reindeer:"馴鹿",santa:"聖誕老人",
+var MODEL_ZH={snowman:"雪人",gingerbread:"薑餅人",reindeer:"麋鹿",santa:"聖誕老人",
 star:"星星",gift:"禮物",cat:"貓",dog:"狗",coffee:"咖啡",cake:"蛋糕",bell:"鈴鐺",
 heart:"愛心",snowflake:"雪花",stocking:"聖誕襪",candycane:"拐杖糖",candy:"糖果",
 lollipop:"棒棒糖",santahat:"聖誕帽",bauble:"彩球",bow:"蝴蝶結",wreath:"聖誕花圈",
@@ -2300,7 +2300,7 @@ function applyWorld(){
     treeGroup.visible=cam.stage==="placed";
     setSnowDiscVisible(false);      /* real floor shows through; gifts stay */
     arContactShadow.visible=cam.stage==="placed"; xrShadowCatcher.visible=false;
-  }else if(mode==="xr"){
+  }else if(mode==="xr"||mode==="xr8"){
     world.scale.setScalar(0.030*xr.scale);   /* taller tree, same AR height */
     world.position.copy(xr.pos);
     world.rotation.y=xr.yaw+autoRot;
@@ -2314,7 +2314,7 @@ function applyWorld(){
   }
   if(applyWorld._m!==mode){
     applyWorld._m=mode;
-    if(mode==="xr"){setShadowBounds(1.6,0.2,8);key.shadow.normalBias=0.02;}
+    if(mode==="xr"||mode==="xr8"){setShadowBounds(1.6,0.2,8);key.shadow.normalBias=0.02;}
     else{setShadowBounds(42,10,220);key.shadow.normalBias=0.6;
       key.position.set(54,46,40);key.target.position.set(0,0,0);}
   }
@@ -2332,6 +2332,11 @@ function layout(){
   stage.style.height=mobileBand?canvasH+"px":"";
   stage.style.bottom=mobileBand?"auto":"";
   renderer.setSize(w,canvasH);
+  if(mode==="xr8"){
+    var feed=$("xr8Feed");
+    if(feed.width!==renderer.domElement.width)feed.width=renderer.domElement.width;
+    if(feed.height!==renderer.domElement.height)feed.height=renderer.domElement.height;
+  }
   camera.aspect=w/canvasH;
   /* fit tree height; pull back on narrow phones */
   var fitH=73/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
@@ -2470,6 +2475,7 @@ function endPointer(e){
     if(moved<9&&Date.now()-tapStart.t<450){
       if(mode==="normal")pickOrnament(e.clientX,e.clientY);
       else if(mode==="camera")cameraTap(e.clientX,e.clientY);
+      else if(mode==="xr8")placeXR8Tree(e.clientX,e.clientY);
     }
   }
   tapStart=null;
@@ -2531,7 +2537,7 @@ function updateRoomLight(dt,frame){
   envLight.r+=(envLight.tr-envLight.r)*k;
   envLight.g+=(envLight.tg-envLight.g)*k;
   envLight.b+=(envLight.tb-envLight.b)*k;
-  var inAR=(mode==="camera"||mode==="xr");
+  var inAR=(mode==="camera"||mode==="xr"||mode==="xr8");
   var t=inAR?THREE.MathUtils.clamp((envLight.cur-0.08)/0.75,0,1):0.62;
   var B={hemi:0.8,key:2.2,fill:0.5,warm:1.0,exp:1.1};   /* fixed daytime base */
   hemi.intensity=B.hemi*(0.38+0.85*t);
@@ -2555,6 +2561,7 @@ function updateRoomLight(dt,frame){
    ================================================================ */
 var clock=new THREE.Clock(), elapsed=0;
 function updateCamera(){
+  if(mode==="xr8")return;
   clampPan();
   var target=mode==="normal"?normalCameraTarget():new THREE.Vector3(0,30,0);
   camera.position.set(
@@ -2571,7 +2578,7 @@ function animate(time,frame){
   elapsed+=dt;
   var t=elapsed;
   var sway=reducedMotion?0.25:1;
-  if(autoRotOn&&((mode==="camera"&&cam.stage==="placed")||(mode==="xr"&&xr.placed))){
+  if(autoRotOn&&((mode==="camera"&&cam.stage==="placed")||((mode==="xr"||mode==="xr8")&&xr.placed))){
     autoRot+=dt*0.14; applyWorld();
   }
   updateFocus(dt);
@@ -2651,8 +2658,6 @@ function animate(time,frame){
         document.body.classList.remove("floor-scanning");
         document.body.classList.add("floor-ready");
       }
-      if(!xr.found&&!xr.placed){xr.found=true;
-        showArHint(T("hintXrFound"));}
       if(xr.placed&&xr.dragging){xr.pos.copy(reticle.position);applyWorld();}
     }else{
       reticle.visible=false;
@@ -2714,7 +2719,9 @@ function capturePhoto(){
   H=Math.max(1080,Math.min(H,1920));
   var out=document.createElement("canvas"); out.width=W; out.height=H;
   var ctx=out.getContext("2d");
-  if(mode==="camera"){
+  if(mode==="xr8"){
+    ctx.drawImage($("xr8Feed"),0,0,W,H);
+  }else if(mode==="camera"){
     var video=$("camVideo");
     if(video.videoWidth){
       var scale=Math.max(W/video.videoWidth,H/video.videoHeight);
@@ -2778,7 +2785,9 @@ function saveBlob(blob,filename,title){
 var recorder=null,recChunks=[],recCanvas=null,recCtx=null,recRAF=0,lastVideoBlob=null,lastVideoName="";
 function drawComposite(ctx,W,H){
   var video=$("camVideo");
-  if(mode==="camera"&&video.videoWidth){
+  if(mode==="xr8"){
+    ctx.drawImage($("xr8Feed"),0,0,W,H);
+  }else if(mode==="camera"&&video.videoWidth){
     var scale=Math.max(W/video.videoWidth,H/video.videoHeight);
     ctx.drawImage(video,(W-video.videoWidth*scale)/2,(H-video.videoHeight*scale)/2,
       video.videoWidth*scale,video.videoHeight*scale);
@@ -2797,7 +2806,7 @@ document.getElementById("recordBtn").addEventListener("click",function(){
     showMsg(T("videoTipTitle"),T("videoTipBody"));
     return;
   }
-  if(mode!=="camera"||cam.stage!=="placed"){
+  if(!((mode==="camera"&&cam.stage==="placed")||(mode==="xr8"&&xr.placed))){
     toast(T("placeFirst"));return;
   }
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
@@ -2805,7 +2814,8 @@ document.getElementById("recordBtn").addEventListener("click",function(){
     return;
   }
   recCanvas=document.createElement("canvas");
-  recCanvas.width=720;recCanvas.height=1280;
+  recCanvas.width=720;
+  recCanvas.height=mode==="xr8"?Math.round(720*innerHeight/innerWidth):1280;
   recCtx=recCanvas.getContext("2d");
   var stream=recCanvas.captureStream(30);
   var mimes=["video/mp4","video/webm;codecs=vp9","video/webm"];
@@ -2825,7 +2835,7 @@ document.getElementById("recordBtn").addEventListener("click",function(){
     document.getElementById("videoModal").classList.add("open");
   };
   (function loop(){
-    drawComposite(recCtx,720,1280);
+    drawComposite(recCtx,recCanvas.width,recCanvas.height);
     if(recorder&&recorder.state==="recording")recRAF=requestAnimationFrame(loop);
   })();
   recorder.start(250);

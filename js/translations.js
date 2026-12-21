@@ -34,7 +34,7 @@ en:{
   nameLabel:"Your name", namePh:"e.g. Kiki",
   ornLabel:"Ornament to hang", ornPh:"e.g. snowman, hot cocoa, my cat…",
   wishLabel:"A wish for everyone", wishPh:"Leave blank for a default wish",
-  tryLabel:"Try:", chips:["snowman","gingerbread","reindeer","my cat"],
+  chips:["snowman","gingerbread","reindeer"],
   hang:"Hang it on the tree!", carving:"Carving your ornament…",
   openAR:"Open AR", downloadPhoto:"Download Photo",
   modeNote:"Tap an ornament to see who hung it and their wish. Drag to rotate · middle-drag to pan · pinch to zoom.",
@@ -44,6 +44,7 @@ en:{
   galleryAria:"All decorations", backTree:"← Back to the tree",
   galleryTitleHtml:"We Wish You a <span class=\"hl\">Merry Christmas</span>",
   galleryEmpty:"No decorations yet — head back to the tree and hang the first one!",
+  xr8ErrorTitle:"AR could not start", xr8ErrorBody:"Open this page in Safari over HTTPS and check camera access.",
   arAria:"AR mode", rescan:"Rescan floor", reposition:"Reposition", exitAR:"Exit AR",
 rotate:"Rotate", rotateAria:"Rotate tree",
   record:"● Record", stop:"■ Stop",
@@ -70,16 +71,6 @@ rotate:"Rotate", rotateAria:"Rotate tree",
   loadFail:"Couldn't load the shared tree — showing this device's ornaments for now.",
   noneHung:"You have not hung any ornaments yet — add one first!",
   cardAria:"Ornament {0} hung by {1}", thumbAria:"{0} ornament hung by {1}",
-  hintReady:"<span class='mode'>Place the tree</span> Tap in the lower half of the screen.",
-  hintPlaced:"<span class='mode'>Placed!</span> Drag to move. Pinch to resize · twist to rotate.",
-  hintPlacedMini:"<span class='mode'>Placed!</span> Drag to move · pinch to resize · twist to rotate.",
-  hintXrScan:"<span class='mode'>Detecting the floor…</span> Move your phone slowly to scan the floor.",
-  hintXrRescan:"<span class='mode'>Detecting the floor…</span> Move your phone slowly to scan the floor; when the pink ring appears, tap to place the tree.",
-  hintXrFound:"<span class='mode'>Floor found!</span> Aim the pink ring at the floor and tap to place the tree.",
-  hintAnchored:"<span class='mode'>Anchored to the floor!</span> Hold and move your phone to drag it; release to re-anchor.",
-  hintAnchoredMini:"<span class='mode'>Anchored!</span> Hold + move phone to drag it again.",
-  hintXrPlaced:"<span class='mode'>Placed!</span> Anchored to the floor. Hold + move your phone to move it; the slider rotates it.",
-  tapLower:"Tap in the lower half of the screen to place the tree.",
   camNoSupportTitle:"This browser cannot open the camera",
   camNoSupportBody:"This browser can't show the live camera. Try Chrome or Safari on your phone, or use Download Photo.",
   camDeniedTitle:"Camera unavailable",
@@ -112,7 +103,7 @@ zh:{
   nameLabel:"你的名字", namePh:"例如：Kiki",
   ornLabel:"想掛的裝飾", ornPh:"例如：雪人、熱可可、我的貓…",
   wishLabel:"給大家的祝福", wishPh:"留空就用預設祝福",
-  tryLabel:"試試看：", chips:["雪人","薑餅人","馴鹿","我的貓"],
+  chips:["雪人","薑餅人","麋鹿"],
   hang:"掛上聖誕樹！", carving:"雕刻裝飾中…",
   openAR:"開啟 AR", downloadPhoto:"下載照片",
   modeNote:"點裝飾看是誰掛的和祝福。拖曳旋轉 · 中鍵平移 · 雙指縮放。",
@@ -122,6 +113,7 @@ zh:{
   galleryAria:"全部裝飾", backTree:"← 回到聖誕樹",
   galleryTitleHtml:"祝你<span class=\"hl\">聖誕快樂</span>",
   galleryEmpty:"還沒有裝飾——回到聖誕樹，掛上第一個吧！",
+  xr8ErrorTitle:"無法啟動 AR", xr8ErrorBody:"請用 Safari 開啟 HTTPS 網頁，並確認已允許相機存取。",
   arAria:"AR 模式", rescan:"重新掃描地板", reposition:"重新放置", exitAR:"離開 AR",
 rotate:"旋轉", rotateAria:"旋轉聖誕樹",
   record:"● 錄影", stop:"■ 停止",
@@ -148,16 +140,6 @@ rotate:"旋轉", rotateAria:"旋轉聖誕樹",
   loadFail:"載入大家的樹失敗，先顯示這台裝置的裝飾。",
   noneHung:"你還沒掛任何裝飾——先掛一個吧！",
   cardAria:"「{0}」裝飾，由 {1} 掛上", thumbAria:"「{0}」裝飾，由 {1} 掛上",
-  hintReady:"<span class='mode'>放置聖誕樹</span>點一下畫面下半部。",
-  hintPlaced:"<span class='mode'>放好了！</span>拖曳可移動位置。雙指縮放 · 扭轉旋轉。",
-  hintPlacedMini:"<span class='mode'>放好了！</span>拖曳移動 · 雙指縮放 · 扭轉旋轉。",
-  hintXrScan:"<span class='mode'>正在偵測地板…</span>慢慢移動手機掃描地板。",
-  hintXrRescan:"<span class='mode'>正在偵測地板…</span>慢慢移動手機掃描地板；粉紅色圓圈出現後，點一下放下聖誕樹。",
-  hintXrFound:"<span class='mode'>找到地板了！</span>把粉紅色圓圈對準地板，點一下放下聖誕樹。",
-  hintAnchored:"<span class='mode'>已固定在地板上！</span>按住螢幕移動手機拖曳，放開重新固定。",
-  hintAnchoredMini:"<span class='mode'>已固定！</span>按住螢幕移動手機可再拖曳。",
-  hintXrPlaced:"<span class='mode'>放好了！</span>已固定在地板上。按住螢幕移動手機可移動，滑桿調整旋轉。",
-  tapLower:"點一下畫面下半部，放置聖誕樹。",
   camNoSupportTitle:"這個瀏覽器無法開啟相機",
   camNoSupportBody:"這個瀏覽器不支援即時相機。用手機 Chrome / Safari 開 AR，或用「下載照片」。",
   camDeniedTitle:"相機無法使用",
@@ -203,7 +185,6 @@ function TF(k){var s=T(k);for(var i=1;i<arguments.length;i++)
       "<span class=\"num\">"+(i+1)+"</span>"+T(f[1]);
     el(f[0]).placeholder=T(f[2]);
   });
-  qs(".chips .lab").textContent=T("tryLabel");
   el("hangBtn").textContent=T("hang");
   el("arBtn").textContent=T("openAR");
   el("storyBtn").textContent=T("downloadPhoto");
@@ -219,7 +200,7 @@ function TF(k){var s=T(k);for(var i=1;i<arguments.length;i++)
   qs(".gallery-title").innerHTML=T("galleryTitleHtml");
   el("galleryEmpty").textContent=T("galleryEmpty");
   el("arUI").setAttribute("aria-label",T("arAria"));
-  el("rescanBtn").textContent=T(document.body.classList.contains("camera-on")?"reposition":"rescan");
+  el("rescanBtn").textContent=T((document.body.classList.contains("camera-on")||document.body.classList.contains("xr8-on"))?"reposition":"rescan");
   el("exitAr").textContent=T("exitAR");
   qs(".sliders label").childNodes[0].textContent=T("rotate");
   el("rotSlider").setAttribute("aria-label",T("rotateAria"));

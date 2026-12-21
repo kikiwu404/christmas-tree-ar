@@ -14,13 +14,14 @@
      js/supabase.js（★ Supabase 設定區 + 建表 SQL + 儲存層）/
      js/ornaments.js（裝飾物生成器）/ js/app.js（主場景、UI、互動）/
      js/ar.js（AR 模式）/ assets/（QR 圖、音效、BGM、three.min.js） -->
-<link rel="stylesheet" href="styles.css?v=panel-border-1">
+<link rel="stylesheet" href="styles.css?v=xr8-1">
 </head>
 <body>
 <div id="stars" aria-hidden="true"></div>
 <video id="camVideo" autoplay playsinline muted></video>
 <div id="floorGrid" aria-hidden="true"></div>
 <div id="floorMarker" aria-hidden="true"></div>
+<canvas id="xr8Feed" aria-hidden="true"></canvas>
 <div id="stage" aria-label="3D Christmas tree, drag to rotate, middle-drag to pan, pinch or scroll to zoom"></div>
 <div id="errBox" role="alert"></div>
 
@@ -52,7 +53,7 @@
       <input type="text" id="blessing" maxlength="60" placeholder="Leave blank for a default wish" enterkeyhint="send">
     </div>
   </form>
-  <div class="chips" id="chips"><span class="lab">Try:</span></div>
+  <div class="chips" id="chips"></div>
   <div class="actions">
     <button type="submit" form="answerForm" class="btn" id="hangBtn">Hang it on the tree!</button>
   </div>
@@ -85,7 +86,6 @@
 
 <div id="arUI" aria-label="AR mode">
   <div id="arTop">
-    <div id="arHint"></div>
     <button type="button" class="btn" id="rescanBtn">Rescan floor</button>
     <button type="button" class="btn" id="exitAr">Exit AR</button>
   </div>
@@ -143,11 +143,12 @@
     <div class="row"><button type="button" class="btn" id="msgOk" style="background:var(--emerald);color:var(--ink);">Got it</button></div>
   </div>
 </div>
-<script src="js/translations.js?v=screen-ar-1"></script>
+<script src="js/translations.js?v=xr8-1"></script>
 <script src="js/supabase.js"></script>
 <script src="assets/three.min.js"></script>
 <script src="js/ornaments.js"></script>
-<script src="js/app.js?v=photo-frame-1"></script>
-<script src="js/ar.js?v=screen-ar-1"></script>
+<script src="js/app.js?v=xr8-1"></script>
+<script src="js/ar.js?v=xr8-1"></script>
+<script src="js/ar-xr8.js?v=xr8-1"></script>
 </body>
 </html>
