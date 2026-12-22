@@ -20,16 +20,18 @@ rotSlider.addEventListener("input",function(){
   if(mode==="camera")cam.yaw=v; else if(mode==="xr"||mode==="xr8")xr.yaw=v;
   applyWorld();
 });
-scaleSlider.addEventListener("input",function(){
-  var scale=Number(scaleSlider.value)/100;
+function setARScale(scale){
+  scale=THREE.MathUtils.clamp(scale,Number(scaleSlider.min)/100,Number(scaleSlider.max)/100);
   if(mode==="camera"){
     cam.userScale=scale;
     cam.scale=cam.floorScale*scale;
   }else if(mode==="xr"||mode==="xr8"){
     xr.scale=scale;
   }
+  syncSliders();
   applyWorld();
-});
+}
+scaleSlider.addEventListener("input",function(){setARScale(Number(scaleSlider.value)/100);});
 function showMsg(title,body){
   $("msgTitle").textContent=title; $("msgBody").textContent=body;
   $("msgModal").classList.add("open");

@@ -2407,6 +2407,7 @@ stage.addEventListener("pointerdown",function(e){
   stage.setPointerCapture(e.pointerId);
   tapStart=panDrag?null:{x:e.clientX,y:e.clientY,t:Date.now()};
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:panDrag});
+  if(pointers.size>1)tapStart=null;
   if(pointers.size===2){
     var p=Array.from(pointers.values());
     pinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
@@ -2434,9 +2435,15 @@ stage.addEventListener("pointermove",function(e){
     var p=Array.from(pointers.values());
     var d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
     var a=Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x);
-    if(pinchDist>0){
+    if(pinchDist>0&&d>0){
       if(mode==="normal") view.radius=THREE.MathUtils.clamp(view.radius*pinchDist/d,isDesktop()?50:58,210);
-      else if(mode==="camera"){cam.userScale=THREE.MathUtils.clamp(cam.userScale*d/pinchDist,Number(scaleSlider.min)/100,Number(scaleSlider.max)/100);cam.scale=cam.floorScale*cam.userScale;syncSliders();}
+      else if(mode==="xr8"&&xr.placed){
+        setARScale(xr.scale*d/pinchDist);
+        pinchDist=d;
+        return;
+      }else if(mode==="camera"){
+        setARScale(cam.userScale*d/pinchDist);
+      }
     }
     if(mode==="camera"){cam.yaw+=(a-pinchAng);syncSliders();}
     pinchDist=d;pinchAng=a;
@@ -2470,7 +2477,7 @@ function endPointer(e){
   var stillPanning=false;
   pointers.forEach(function(p){if(p.pan)stillPanning=true;});
   if(!stillPanning)stage.classList.remove("panning");
-  if(tapStart&&pointers.size===0){
+  if(e.type==="pointerup"&&tapStart&&pointers.size===0){
     var moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);
     if(moved<9&&Date.now()-tapStart.t<450){
       if(mode==="normal")pickOrnament(e.clientX,e.clientY);
