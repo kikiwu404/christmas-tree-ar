@@ -4,6 +4,7 @@ var xr8Feed=$("xr8Feed");
 var xr8Modules=[];
 var xr8LoadPromise=null;
 var xr8Ready=false;
+var xr8LimitedSince=null;
 var xr8Attempt=null;
 var xr8Ray=new THREE.Raycaster();
 var xr8Floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);
@@ -31,11 +32,22 @@ function placeXR8Tree(clientX,clientY){
   applyWorld();
 }
 
+function resetXR8Placement(){
+  xr.placed=false;
+  xr8Ready=false;
+  xr8LimitedSince=null;
+  reticle.visible=false;
+  if(xr8Modules.length)window.XR8.XrController.recenter();
+  setArStatus(xr8Modules.length?"arScanning":"arLoading");
+  applyWorld();
+}
+
 function exitXR8(){
   if(mode!=="xr8")return;
   mode="normal";
   setArStatus(null);
   xr8Attempt=null;
+  xr8LimitedSince=null;
   xr8Ready=false;
   xr.placed=false;
   reticle.visible=false;
@@ -94,7 +106,15 @@ function startXR8(engine){
           }
           var point=xr8Ready&&!xr.placed?xr8FloorPoint(0,-0.25):null;
           reticle.visible=!!point;
-          setArStatus(xr.placed?null:(point?"arPlace":"arScanning"));
+          if(xr8Ready||!xr.placed){
+            xr8LimitedSince=null;
+          }else if(xr8LimitedSince===null){
+            xr8LimitedSince=performance.now();
+          }
+          var trackingLimited=xr8LimitedSince!==null&&performance.now()-xr8LimitedSince>=750;
+          setArStatus(xr.placed
+            ?(trackingLimited?"arTrackingLimited":null)
+            :(point?"arPlace":"arScanning"));
           if(point)reticle.position.copy(point);
         }
       }

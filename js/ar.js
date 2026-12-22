@@ -60,10 +60,7 @@ document.getElementById("rotateBtn").addEventListener("click",function(){
 document.getElementById("rescanBtn").addEventListener("click",function(){
   if(mode==="camera")setCameraStage("ready");
   else if(mode==="xr8"){
-    xr.placed=false;
-    setArStatus("arScanning");
-    reticle.visible=false;
-    applyWorld();
+    resetXR8Placement();
   }else if(mode==="xr"){
     xr.placed=false;xr.found=false;reticle.visible=false;
     setArStatus("arScanning");
