@@ -8,9 +8,10 @@ var xr8Attempt=null;
 var xr8Ray=new THREE.Raycaster();
 var xr8Floor=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 var xr8Point=new THREE.Vector3();
+var xr8ScreenPoint=new THREE.Vector2();
 
 function xr8FloorPoint(x,y){
-  xr8Ray.setFromCamera(new THREE.Vector2(x,y),camera);
+  xr8Ray.setFromCamera(xr8ScreenPoint.set(x,y),camera);
   var point=xr8Ray.ray.intersectPlane(xr8Floor,xr8Point);
   return point&&point.distanceTo(camera.position)<=8?point:null;
 }
@@ -110,7 +111,7 @@ function enterXR8(){
   deselect();
   cancelFocus();
   xr.placed=false;
-  xr.scale=1;
+  xr.scale=0.5;
   xr.yaw=0;
   reticle.visible=false;
   mode="xr8";
@@ -156,4 +157,12 @@ function loadXR8(){
     throw error;
   });
   return xr8LoadPromise;
+}
+
+// Start downloading after the normal page loads. Camera access still
+// starts only when the visitor presses Open AR.
+if(isIOS&&window.isSecureContext){
+  window.addEventListener("load",function(){
+    loadXR8().catch(function(){ /* A later Open AR tap can retry. */ });
+  },{once:true});
 }

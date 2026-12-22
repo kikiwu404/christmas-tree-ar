@@ -2436,7 +2436,7 @@ stage.addEventListener("pointermove",function(e){
     var a=Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x);
     if(pinchDist>0){
       if(mode==="normal") view.radius=THREE.MathUtils.clamp(view.radius*pinchDist/d,isDesktop()?50:58,210);
-      else if(mode==="camera"){cam.userScale=THREE.MathUtils.clamp(cam.userScale*d/pinchDist,0.45,1.8);cam.scale=cam.floorScale*cam.userScale;syncSliders();}
+      else if(mode==="camera"){cam.userScale=THREE.MathUtils.clamp(cam.userScale*d/pinchDist,Number(scaleSlider.min)/100,Number(scaleSlider.max)/100);cam.scale=cam.floorScale*cam.userScale;syncSliders();}
     }
     if(mode==="camera"){cam.yaw+=(a-pinchAng);syncSliders();}
     pinchDist=d;pinchAng=a;
@@ -2487,7 +2487,7 @@ stage.addEventListener("wheel",function(e){
   e.preventDefault();
   cancelFocus();
   if(mode==="normal") view.radius=THREE.MathUtils.clamp(view.radius*(1+Math.sign(e.deltaY)*0.07),isDesktop()?50:58,210);
-  else if(mode==="camera"){cam.userScale=THREE.MathUtils.clamp(cam.userScale*(1-Math.sign(e.deltaY)*0.07),0.45,1.8);cam.scale=cam.floorScale*cam.userScale;syncSliders();applyWorld();}
+  else if(mode==="camera"){cam.userScale=THREE.MathUtils.clamp(cam.userScale*(1-Math.sign(e.deltaY)*0.07),Number(scaleSlider.min)/100,Number(scaleSlider.max)/100);cam.scale=cam.floorScale*cam.userScale;syncSliders();applyWorld();}
 },{passive:false});
 
 
@@ -2576,6 +2576,11 @@ function animate(time,frame){
      state carry on; dt is clamped so resuming never jumps) */
   if(galleryOpen&&mode==="normal")return;
   elapsed+=dt;
+  if(mode==="xr8"&&!xr.placed){
+    // Only the placement reticle is needed while XR8 builds its map.
+    renderer.render(scene,camera);
+    return;
+  }
   var t=elapsed;
   var sway=reducedMotion?0.25:1;
   if(autoRotOn&&((mode==="camera"&&cam.stage==="placed")||((mode==="xr"||mode==="xr8")&&xr.placed))){

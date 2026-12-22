@@ -14,7 +14,7 @@
      js/supabase.js（★ Supabase 設定區 + 建表 SQL + 儲存層）/
      js/ornaments.js（裝飾物生成器）/ js/app.js（主場景、UI、互動）/
      js/ar.js（AR 模式）/ assets/（QR 圖、音效、BGM、three.min.js） -->
-<link rel="stylesheet" href="styles.css?v=ar-controls-2">
+<link rel="stylesheet" href="styles.css?v=ar-size-3">
 </head>
 <body>
 <div id="stars" aria-hidden="true"></div>
@@ -93,7 +93,7 @@
   <div id="arBar">
     <div class="sliders">
       <label><span id="rotateLabel">Rotate</span><input type="range" id="rotSlider" min="-180" max="180" value="0" aria-labelledby="rotateLabel"></label>
-      <label><span id="scaleLabel">Size</span><input type="range" id="scaleSlider" min="45" max="180" value="100" aria-labelledby="scaleLabel"></label>
+      <label><span id="scaleLabel">Size</span><input type="range" id="scaleSlider" min="5" max="180" value="100" aria-labelledby="scaleLabel"></label>
     </div>
     <div id="shutterRow">
       <button type="button" class="btn ar-ctl" id="recordBtn">● Record</button>
@@ -145,12 +145,12 @@
     <div class="row"><button type="button" class="btn" id="msgOk" style="background:var(--emerald);color:var(--ink);">Got it</button></div>
   </div>
 </div>
-<script src="js/translations.js?v=ar-controls-2"></script>
+<script src="js/translations.js?v=ar-size-3"></script>
 <script src="js/supabase.js"></script>
 <script src="assets/three.min.js"></script>
 <script src="js/ornaments.js"></script>
-<script src="js/app.js?v=ar-controls-2"></script>
-<script src="js/ar.js?v=ar-controls-2"></script>
-<script src="js/ar-xr8.js?v=ar-controls-2"></script>
+<script src="js/app.js?v=ar-size-3"></script>
+<script src="js/ar.js?v=ar-size-3"></script>
+<script src="js/ar-xr8.js?v=ar-size-3"></script>
 </body>
 </html>
