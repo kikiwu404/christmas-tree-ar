@@ -1857,9 +1857,10 @@ var galleryLive={ok:false,renderer:null,scene:null,camera:null,
 function initGalleryLive(){
   if(galleryLive.renderer)return;
   try{
+    var desktop=isDesktop();
     var r=new THREE.WebGLRenderer({canvas:$("galleryLive"),
-      antialias:true,alpha:true,powerPreference:"high-performance"});
-    r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+      antialias:desktop,alpha:true,powerPreference:"high-performance"});
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,desktop?1.25:1));
     r.setClearColor(0x000000,0);
     r.autoClear=false;
     r.outputColorSpace=THREE.SRGBColorSpace;
@@ -1904,7 +1905,7 @@ function drawGalleryLive(now){
   if(!galleryOpen||!galleryLive.ok)return;
   var dt=Math.min((now-galleryLive.last)/1000||0.016,0.05);
   galleryLive.last=now;
-  if(!reducedMotion)galleryLive.t+=dt;
+  galleryLive.t+=dt;
   var t=galleryLive.t, r=galleryLive.renderer;
   var scene=galleryLive.scene, cam=galleryLive.camera;
   r.setScissorTest(false);
@@ -1933,7 +1934,7 @@ function drawGalleryLive(now){
     }
     holder.scale.setScalar(pulse);
     holder.position.y=reducedMotion?0:Math.sin(t*1.6+card.phase)*0.22;
-    holder.rotation.y=reducedMotion?-0.34:t*0.55+card.phase;
+    holder.rotation.y=t*0.55+card.phase;
     holder.rotation.x=0.06+(reducedMotion?0:Math.sin(t*0.9+card.phase)*0.05);
     cam.aspect=rect.width/rect.height;
     cam.position.set(0,0,card.dist);
